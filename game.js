@@ -12,7 +12,7 @@ let screen_='start', busy=false, sel=null, legal=[], spell=null, picked=[], cur=
 /* ---------- Speichern ---------- */
 const KEY='combat-chess-3d';
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify({S,cfg})); }catch(e){} };
-const load=()=>{ try{ const d=JSON.parse(localStorage.getItem(KEY)); return d&&d.S&&d.S.v===1?d:null; }catch(e){ return null; } };
+const load=()=>{ try{ const d=JSON.parse(localStorage.getItem(KEY)); if (!d||!d.S||d.S.v!==1) return null; R.upgrade(d.S); return d; }catch(e){ return null; } };
 
 /* ---------- Ton ---------- */
 let ac=null, nb=null;

@@ -2,29 +2,36 @@
 (function (root) {
 'use strict';
 const N = 9;
+// Grundregel: Kein Treffer besiegt eine unverletzte Figur (größter Schaden < kleinstes Leben, prüft npm test).
 // hp, Schaden, cd = Pause in s, sp = Geschosstempo (1 = 100 %), kind: shot | melee | area, val = Wert für die KI
 const T = {
-  wizard:  {side:0, mv:'tele', r:3, hp:9.5, dmg:10, cd:1.33, sp:.8, kind:'shot', val:14},
-  djinn:   {side:0, mv:'fly', r:4, hp:14.5, dmg:6, cd:1.5, sp:.8, kind:'shot', val:10},
-  phoenix: {side:0, mv:'fly', r:5, hp:11.5, dmg:10, cd:2, sp:0, kind:'area', val:10},
-  unicorn: {side:0, mv:'walk', r:4, hp:8.5, dmg:7, cd:1, sp:1, kind:'shot', val:8},
-  golem:   {side:0, mv:'walk', r:3, hp:14.5, dmg:10, cd:1.67, sp:.5, kind:'shot', rock:1, val:7, slow:1},
-  valkyrie:{side:0, mv:'fly', r:3, hp:7.5, dmg:7, cd:1.33, sp:.5, kind:'shot', val:5},
-  archer:  {side:0, mv:'walk', r:3, hp:4.5, dmg:5, cd:1.33, sp:.7, kind:'shot', val:3},
-  knight:  {side:0, mv:'walk', r:3, hp:4.5, dmg:5, cd:.67, sp:0, kind:'melee', val:2},
-  sorceress:{side:1, mv:'tele', r:3, hp:9.5, dmg:8, cd:1.33, sp:.9, kind:'shot', val:14},
-  dragon:  {side:1, mv:'fly', r:4, hp:16.5, dmg:11, cd:2, sp:.7, kind:'shot', val:12},
+  wizard:  {side:0, mv:'tele', r:3, hp:10, dmg:7, cd:1.33, sp:.8, kind:'shot', val:14},
+  djinn:   {side:0, mv:'fly', r:4, hp:14.5, dmg:5, cd:1.5, sp:.8, kind:'shot', val:10},
+  phoenix: {side:0, mv:'fly', r:5, hp:13, dmg:7, cd:2.3, sp:0, kind:'area', val:10},
+  unicorn: {side:0, mv:'walk', r:4, hp:9, dmg:4.5, cd:1.2, sp:.9, kind:'shot', val:8},
+  golem:   {side:0, mv:'walk', r:3, hp:16, dmg:7, cd:1.67, sp:.65, kind:'shot', rock:1, val:7, slow:1},
+  valkyrie:{side:0, mv:'fly', r:3, hp:10.5, dmg:6, cd:1.33, sp:.6, kind:'shot', val:5},
+  archer:  {side:0, mv:'walk', r:3, hp:8.5, dmg:5, cd:1.2, sp:.75, kind:'shot', val:3},
+  knight:  {side:0, mv:'walk', r:3, hp:8, dmg:3.5, cd:.67, sp:0, kind:'melee', val:2},
+  sorceress:{side:1, mv:'tele', r:3, hp:10, dmg:6.5, cd:1.33, sp:.85, kind:'shot', val:14},
+  dragon:  {side:1, mv:'fly', r:4, hp:18, dmg:7.5, cd:1.6, sp:.7, kind:'shot', val:12},
   shifter: {side:1, mv:'fly', r:5, hp:9.5, dmg:0, cd:1, sp:0, kind:'copy', val:10},
-  basilisk:{side:1, mv:'walk', r:3, hp:5.5, dmg:9, cd:1, sp:1, kind:'shot', val:8},
-  troll:   {side:1, mv:'walk', r:3, hp:13.5, dmg:10, cd:1.67, sp:.5, kind:'shot', rock:1, val:7, slow:1},
-  banshee: {side:1, mv:'fly', r:3, hp:7.5, dmg:8, cd:1.67, sp:0, kind:'area', val:5},
-  manticore:{side:1, mv:'walk', r:3, hp:7.5, dmg:4, cd:1.33, sp:.5, kind:'shot', val:3},
-  goblin:  {side:1, mv:'walk', r:3, hp:4.5, dmg:5, cd:.67, sp:0, kind:'melee', val:2},
-  earth:   {el:1, hp:16.5, dmg:9, cd:1.67, sp:.5, kind:'shot', rock:1, slow:1, val:0},
-  water:   {el:1, hp:13.5, dmg:6, cd:1.67, sp:.5, kind:'shot', val:0},
-  air:     {el:1, hp:11.5, dmg:5, cd:1.17, sp:.7, kind:'shot', val:0},
-  fire:    {el:1, hp:9.5, dmg:9, cd:1, sp:.8, kind:'shot', val:0}
+  basilisk:{side:1, mv:'walk', r:3, hp:8, dmg:4.5, cd:1.2, sp:.9, kind:'shot', val:8},
+  troll:   {side:1, mv:'walk', r:3, hp:15.5, dmg:7, cd:1.67, sp:.65, kind:'shot', rock:1, val:7, slow:1},
+  banshee: {side:1, mv:'fly', r:3, hp:13, dmg:7, cd:1.67, sp:0, kind:'area', val:5},
+  manticore:{side:1, mv:'walk', r:3, hp:11, dmg:5.5, cd:1.2, sp:.65, kind:'shot', val:3},
+  goblin:  {side:1, mv:'walk', r:3, hp:8, dmg:3.5, cd:.67, sp:0, kind:'melee', val:2},
+  earth:   {el:1, hp:16.5, dmg:7, cd:1.67, sp:.6, kind:'shot', rock:1, slow:1, val:0},
+  water:   {el:1, hp:13.5, dmg:5, cd:1.67, sp:.5, kind:'shot', val:0},
+  air:     {el:1, hp:11.5, dmg:4.5, cd:1.17, sp:.7, kind:'shot', val:0},
+  fire:    {el:1, hp:9.5, dmg:6, cd:1, sp:.8, kind:'shot', val:0}
 };
+// Lebenspunkte bis Version 1.4: Damit rechnet upgrade() ältere Spielstände um, Wunden bleiben anteilig erhalten
+const HP1 = {wizard:9.5, djinn:14.5, phoenix:11.5, unicorn:8.5, golem:14.5, valkyrie:7.5, archer:4.5, knight:4.5, sorceress:9.5, dragon:16.5, basilisk:5.5, troll:13.5, banshee:7.5, manticore:7.5, goblin:4.5};
+function upgrade(s){
+  if (s && !s.bal) { for (const u of s.units) if (HP1[u.t]) u.hp = Math.min(T[u.t].hp, Math.max(.5, u.hp/HP1[u.t]*T[u.t].hp)); s.bal=2; }
+  return s;
+}
 // Anzahl der Auswahlschritte je Zauber. Alle Texte stehen in lang/*.js
 const SPELLS = {teleport:2, heal:1, shift:0, exchange:2, element:1, revive:2, imprison:1};
 const LB = [7,6,4,3,1,0];                       // Bonus Licht je Stufe (0 = weiß … 5 = schwarz)
@@ -47,7 +54,7 @@ const stageAt = (s,x,y) => { const c = cell(x,y); return c<0 ? s.stage : c; };
 const bonus = (side,st) => side===0 ? LB[st] : LB[5-st];
 
 function create(first){
-  const s = {v:1, turn:first||0, first:first||0, ply:0, stage:first?2:3, dir:first?-1:1, quiet:0, units:[],
+  const s = {v:1, bal:2, turn:first||0, first:first||0, ply:0, stage:first?2:3, dir:first?-1:1, quiet:0, units:[],
     spells:[Object.keys(SPELLS), Object.keys(SPELLS)], casts:[0,0], elems:[], over:null, fight:null, last:null};
   const L = ['valkyrie','golem','unicorn','djinn','wizard','phoenix','unicorn','golem','valkyrie'];
   const D = ['banshee','troll','basilisk','shifter','sorceress','dragon','basilisk','troll','banshee'];
@@ -200,14 +207,14 @@ const anyMove = s => living(s,s.turn).some(u => targets(s,u).length) || Object.k
 
 /* ---------- Strategie-KI ---------- */
 function killTime(a,hp){            // geschätzte Sekunden, bis Form a einen Gegner mit hp besiegt
-  const t=T[a], acc = t.kind==='shot' ? .22+.42*t.sp : t.kind==='melee' ? .4 : .55;
+  const t=T[a], acc = t.kind==='shot' ? .64*t.sp : t.kind==='melee' ? .4 : a==='phoenix' ? .52 : .38;   // an simulierte Duelle angepasst
   return Math.ceil(hp/t.dmg)*t.cd/acc;
 }
 function odds(s,att,def,x,y){
   const keep=s.fight; s.fight = att.el ? {el:att.el,side:1-def.side,def:def.id,x,y} : {att:att.id,def:def.id,x,y};
   const F = fighters(s); s.fight=keep;
   const ta=killTime(F.att.form,F.def.hp), td=killTime(F.def.form,F.att.hp);
-  return Math.pow(td,1.7)/(Math.pow(td,1.7)+Math.pow(ta,1.7));
+  return Math.pow(td,2.4)/(Math.pow(td,2.4)+Math.pow(ta,2.4));
 }
 const worth = u => T[u.t].val*(.6+.4*u.hp/T[u.t].hp);
 function position(s,me){
@@ -238,7 +245,7 @@ function choose(s,level){
   };
   for (const u of living(s,me)) for (const t of targets(s,u)){
     const ox=u.x, oy=u.y, a={t:'move',id:u.id,x:t.x,y:t.y};
-    if (t.hit) put(a, strike(u,at(s,t.x,t.y),t.x,t.y)+.3);
+    if (t.hit) put(a, strike(u,at(s,t.x,t.y),t.x,t.y)+.3+s.quiet*.04);   // je länger es ruhig ist, desto angriffslustiger
     else {
       let v=quiet(()=>{u.x=t.x;u.y=t.y;},()=>{u.x=ox;u.y=oy;});
       const pv=T[u.t].val; v += (me===0?1:-1)*(t.x-ox)*(pv<9?.09:.03);
@@ -261,6 +268,6 @@ function choose(s,level){
     for (const o of living(s,1-me)) if (!isPower(o.x,o.y)) put({t:'spell',s:'teleport',p:[c,sq(o)]}, strike(u,o,o.x,o.y)-2); }
   return best;
 }
-const api={N,T,SPELLS,POWER,LB,isPower,cell,stageAt,bonus,create,at,unit,living,mage,targets,spellTargets,canCast,apply,fighters,resolve,anyMove,choose,odds,threat};
+const api={N,T,upgrade,SPELLS,POWER,LB,isPower,cell,stageAt,bonus,create,at,unit,living,mage,targets,spellTargets,canCast,apply,fighters,resolve,anyMove,choose,odds,threat};
 root.Rules=api; if (typeof module!=='undefined') module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
