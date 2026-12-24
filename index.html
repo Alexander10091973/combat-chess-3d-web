@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Combat Chess 3D</title>
+<meta name="claude:search" content="Combat Chess 3D ist ein rundenbasiertes Strategiespiel auf einem drehbaren 3D-Brett mit 9 mal 9 Feldern. Figuren schlagen nicht automatisch, sondern kämpfen in einer Echtzeit-Arena. Gegen den Computer oder zu zweit an einem Gerät, mit Touch, Maus oder Tastatur. Fantasy-Schach mit Zaubern, ähnlich dem C64-Klassiker Archon. Deutsch, English, Italiano.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#251b3a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" tabindex="0" data-aria="ui.board"></canvas>
+<header id="top">
+  <div id="turn"><b id="turnName"></b><span id="turnHint" role="status" aria-live="polite"></span></div>
+  <div id="cycle" role="group" data-aria="ui.cycle"><div id="dots"></div><span id="cycText"></span></div>
+  <button id="bMenu" class="ic" data-aria="ui.menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+<aside id="info" hidden></aside>
+<nav id="act">
+  <button id="bL" class="ic" data-aria="ui.turnLeft"><svg viewBox="0 0 24 24"><path d="M5 5v5h5M5.5 10a8 8 0 1 1-.6 5"/></svg></button>
+  <button id="bSpell" class="main" data-t="ui.cast"></button>
+  <button id="bCancel" class="main" data-t="ui.cancel" hidden></button>
+  <button id="bR" class="ic" data-aria="ui.turnRight"><svg viewBox="0 0 24 24"><path d="M19 5v5h-5M18.500 10a8 8 0 1 0 .6 5"/></svg></button>
+</nav>
+<section id="fight" hidden>
+  <div class="life l"><b></b><i><u></u></i><span></span></div>
+  <div class="life r"><b></b><i><u></u></i><span></span></div>
+  <button id="bPause" class="ic" data-aria="ui.pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
+  <div id="big" aria-live="polite"></div>
+  <div class="pad p0"><div class="stick"><em></em></div><button class="fire" data-t="ui.attack"></button></div>
+  <div class="pad p1"><div class="stick"><em></em></div><button class="fire" data-t="ui.attack"></button></div>
+</section>
+<div id="toast" role="status"></div>
+<div id="sheet" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
+<noscript>Combat Chess 3D: JavaScript + WebGL 2</noscript>
+<script src="lib/three.js"></script>
+<script src="version.js"></script>
+<script src="i18n.js"></script>
+<!-- Sprachen: hier eine Zeile je Datei in lang/ -->
+<script src="lang/de.js"></script>
+<script src="lang/en.js"></script>
+<script src="lang/it.js"></script>
+<script src="rules.js"></script>
+<script src="arena.js"></script>
+<script src="figures.js"></script>
+<script src="results.js"></script>
+<script src="install.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+/* Deutsch – Vorlage für alle weiteren Sprachen. Links steht der Schlüssel (nicht ändern), rechts der Text. */
+Lang.add('de', {
+  name: 'Deutsch',
+  ui: {
+    side: ['Licht', 'Dunkel'],
+    stage: ['Weiß', 'Hell', 'Leicht hell', 'Leicht dunkel', 'Dunkel', 'Schwarz'],
+    darker: 'dunkler', lighter: 'heller',
+    turn: '{side} am Zug', thinking: 'Der Computer überlegt …', chooseTarget: 'Ziel wählen', chooseUnit: 'Figur wählen oder zaubern',
+    cast: 'Zaubern', cancel: 'Abbrechen', attack: 'Angriff', menu: 'Menü', pause: 'Pause', cycle: 'Helligkeitszyklus',
+    turnLeft: 'Ansicht nach links drehen', turnRight: 'Ansicht nach rechts drehen', board: 'Spielbrett. Pfeiltasten bewegen den Zeiger, Eingabe wählt.',
+    move: { walk: 'Boden', fly: 'Flug', tele: 'Teleport' },
+    life: 'Leben {n}', lifeOf: 'Leben {n} von {max}', bonus: 'Feldbonus +{n}', damage: 'Schaden {n}', damageUpTo: 'Schaden bis {n}', fields: '{move}, {n} Felder',
+    jailed: 'eingekerkert', powerPoint: 'Kraftpunkt',
+    isJailed: '{unit} ist eingekerkert.', cantMove: '{unit} kann gerade nicht ziehen.', casts: '{side} zaubert: {spell}', skips: '{side} kann nicht ziehen und setzt aus.',
+    versus: '{a} gegen {b}', fight: 'Kampf!', wins: '{unit} gewinnt', bothFell: 'Beide gefallen', tired: 'Erschöpfung',
+    beats: '{a} besiegt {b}.', repels: '{b} wehrt {a} ab.', bothDead: 'Beide Figuren sind gefallen.',
+    draw: 'Unentschieden', victory: '{side} siegt', gameEnd: '{why} Partie nach {n} Zügen beendet.', viewBoard: 'Brett ansehen',
+    intro: 'Zieh wie beim Schach. Wer ein Feld angreift, muss es in der Arena erkämpfen.',
+    opponent: 'Gegner', computer: 'Computer', twoPlayers: 'Zu zweit', youPlay: 'Du spielst', level: 'Stärke', easy: 'Leicht', medium: 'Mittel', hard: 'Schwer',
+    fights: 'Kämpfe', fightSelf: 'Selbst kämpfen', fightAuto: 'Automatisch', language: 'Sprache',
+    resume: 'Fortsetzen', newGame: 'Neues Spiel', start: 'Spiel starten', help: 'Anleitung', keepPlaying: 'Weiterspielen', back: 'Zurück',
+    soundOn: 'Ton: an', soundOff: 'Ton: aus', resetView: 'Ansicht zurücksetzen', toStart: 'Zum Startbild',
+    spells: 'Zauber', spellsOnce: 'Jeder Zauber wirkt nur einmal pro Partie.', whoRevive: 'Wen erwecken?',
+    version: 'Version {n}',
+    no3d: '3D nicht verfügbar', no3dHint: 'Dieses Gerät oder dieser Browser unterstützt WebGL 2 nicht.'
+  },
+  // Bestenliste und Speichern bei GitHub
+  res: {
+    title: 'Bestenliste',
+    device: 'Dieses Gerät',
+    github: 'GitHub',
+    name: 'Name',
+    games: 'Partien',
+    wins: 'Siege',
+    rate: 'Quote',
+    recent: 'Letzte Partien',
+    emptyLocal: 'Noch keine Ergebnisse. Hier steht jede zu Ende gespielte Partie. Browser und App führen getrennte Listen.',
+    emptyRemote: 'Im Repo liegen noch keine Ergebnisse.',
+    loading: 'Wird geladen …',
+    notSetUp: 'Die gemeinsame Bestenliste ist hier noch nicht eingerichtet. Trage dafür einen GitHub-Token ein. Deine bisherigen Partien werden dann nachgeladen.',
+    preview: 'In der Vorschau in Claude ist die Verbindung zu GitHub gesperrt. Nutze dafür die Android-App oder die eigene Webadresse des Spiels.',
+    setup: 'Einrichten',
+    settings: 'Ergebnisse speichern',
+    yourName: 'Dein Name',
+    secondName: 'Zweiter Spieler',
+    secondHint: 'Zu zweit spielst du Licht, der zweite Spieler Dunkel.',
+    you: 'Spieler 1',
+    other: 'Spieler 2',
+    token: 'GitHub-Token',
+    tokenHelp: 'Fine-grained Token mit „Contents: Read and write“, nur für das Ergebnis-Repo. Er bleibt auf diesem Gerät.',
+    tokenLink: 'Token bei GitHub anlegen',
+    repo: 'Repository (besitzer/name)',
+    test: 'Verbindung testen',
+    save: 'Speichern',
+    testing: 'Wird geprüft …',
+    ok: 'Verbindung steht: {repo}',
+    saved: 'Gespeichert.',
+    savedLocal: 'Ergebnis auf diesem Gerät gespeichert.',
+    uploading: 'Ergebnis wird zu GitHub übertragen …',
+    uploaded: 'Ergebnis bei GitHub gespeichert.',
+    queued: 'Ergebnis gespeichert. Übertragung zu GitHub folgt später: {why}',
+    sent: 'Zu GitHub übertragene Ergebnisse: {n}',
+    beat: '{a} gegen {b}',
+    won: 'Sieg: {name}',
+    err: {
+      noToken: 'Kein Token eingetragen.',
+      offline: 'Keine Verbindung zu GitHub.',
+      tokenInvalid: 'Der Token ist ungültig oder abgelaufen.',
+      noPermission: 'Der Token darf nicht in das Repo schreiben.',
+      repoNotFound: 'Repo nicht gefunden, oder der Token hat keinen Zugriff darauf.',
+      repoInvalid: 'Repo-Angabe ungültig. Format: besitzer/name',
+      rateLimit: 'GitHub-Limit erreicht. Bitte später erneut versuchen.',
+      fileBroken: 'Die Ergebnisdatei im Repo ist beschädigt.',
+      other: 'GitHub meldet einen Fehler.'
+    }
+  },
+  inst: {
+    button: 'App installieren',
+    direct: 'Direkt installieren',
+    directHint: 'Legt das Spiel als App auf den Startbildschirm. Es aktualisiert sich von selbst.',
+    apk: 'APK herunterladen',
+    apkIntro: 'Android-App als Datei, klappt in jedem Browser:',
+    apk1: '„APK herunterladen“ antippen und die Warnung des Browsers bestätigen.',
+    apk2: 'Die Datei „combat-chess-3d.apk“ öffnen.',
+    apk3: 'Fragt Android nach unbekannten Apps: erlauben, zurückgehen und „Installieren“ antippen.',
+    apkNote: 'Neue Versionen hier wieder herunterladen und darüber installieren.',
+    menuHint: 'Öffne das Browsermenü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
+    ios1: 'Diese Seite in Safari öffnen.',
+    ios2: 'Das Teilen-Symbol antippen.',
+    ios3: '„Zum Home-Bildschirm“ wählen und „Hinzufügen“ antippen.',
+    started: 'Installation läuft.',
+    failed: 'Nicht installiert.'
+  },
+  why: {
+    bothOut: 'Beide Seiten sind ausgelöscht.', darkOut: 'Alle dunklen Figuren sind besiegt.', lightOut: 'Alle hellen Figuren sind besiegt.', power: 'Alle fünf Kraftpunkte sind besetzt.',
+    darkJail: 'Die letzte dunkle Figur ist eingekerkert.', lightJail: 'Die letzte helle Figur ist eingekerkert.', quiet: '60 Züge ohne Kampf oder Zauber.'
+  },
+  // n = Name, w = Waffe, d = Beschreibung in der Anleitung
+  units: {
+    wizard: { n: 'Zauberer', w: 'Feuerball', d: 'Anführer des Lichts und die einzige helle Figur, die zaubern kann. Er teleportiert über andere Figuren hinweg, und sein Feuerball richtet viel Schaden an. Stirbt er, sind alle übrigen Zauber verloren. Lass ihn deshalb möglichst auf seinem Kraftpunkt.' },
+    djinn: { n: 'Dschinn', w: 'Wirbelwind', d: 'Fliegender Kämpfer mit viel Ausdauer. Sein Wirbelwind trifft mäßig hart, dafür hält er lange durch. Gut gegen angeschlagene Gegner und zum Sichern von Kraftpunkten.' },
+    phoenix: { n: 'Phönix', w: 'Explosion', d: 'Fliegt am weitesten von allen hellen Figuren. Im Kampf explodiert er: Alles in seiner Nähe nimmt Schaden, er selbst ist dabei unverwundbar, kann sich aber nicht bewegen. Geh dicht heran, bevor du auslöst, oder fange damit gegnerische Schüsse ab.' },
+    unicorn: { n: 'Einhorn', w: 'Energiestrahl', d: 'Läuft weiter als jede andere Bodenfigur und schießt schnell und oft. Sein Strahl ist kaum zu umgehen. Es hält nur mittelmäßig viel aus, also bleib in Bewegung.' },
+    golem: { n: 'Golem', w: 'Felsbrocken', d: 'Zäher Brocken aus Stein. Seine Felsen treffen sehr hart, fliegen aber langsam, und auch er selbst läuft langsam. Warte, bis der Gegner nah ist oder festsitzt.' },
+    valkyrie: { n: 'Walküre', w: 'Speer', d: 'Fliegt über die eigenen Reihen hinweg und ist deshalb früh einsetzbar. Ihr Speer richtet ordentlich Schaden an, fliegt aber langsam. Ziele dorthin, wohin der Gegner läuft.' },
+    archer: { n: 'Bogenschütze', w: 'Pfeil', d: 'Leichter Schütze für die zweite Reihe. Er hält wenig aus und sein Pfeil ist schwach, trifft aber aus sicherer Entfernung. Am besten gegen Nahkämpfer und Verwundete.' },
+    knight: { n: 'Ritter', w: 'Schwert', d: 'Einfacher Fußsoldat. Er muss dicht an den Gegner heran, schlägt dafür sehr schnell zu und läuft etwas flotter als die Schützen. Ideal, um starke Gegner zu zermürben und Felder zu besetzen.' },
+    sorceress: { n: 'Zauberin', w: 'Blitz', d: 'Anführerin der Dunkelheit und die einzige dunkle Figur, die zaubern kann. Sie teleportiert, und ihr Blitz ist schneller als der Feuerball des Zauberers, aber etwas schwächer. Stirbt sie, sind alle übrigen Zauber verloren.' },
+    dragon: { n: 'Drache', w: 'Feueratem', d: 'Die stärkste Figur im Spiel: das meiste Leben und der härteste Angriff, dazu kann er fliegen. Nach jedem Feuerstoß braucht er eine lange Pause. Seine Wunden bleiben, also setz ihn gezielt ein.' },
+    shifter: { n: 'Gestaltwandler', w: 'wie der Gegner', d: 'Verwandelt sich im Kampf in ein Abbild seines Gegners, mit denselben Waffen und derselben Ausdauer. Nach jedem Kampf ist er wieder vollständig geheilt. Greife damit starke Figuren auf dunklen Feldern an.' },
+    basilisk: { n: 'Basilisk', w: 'Augenstrahl', d: 'Glaskanone der Dunkelheit: Sein Blick trifft schnell, oft und hart, aber er selbst verträgt fast nichts. Schieß zuerst und lass dich nicht treffen.' },
+    troll: { n: 'Troll', w: 'Felsbrocken', d: 'Gegenstück zum Golem, mit etwas weniger Leben. Er wirft schwere, langsame Felsen und läuft gemächlich. Stark auf dunklen Feldern, wo er kaum zu besiegen ist.' },
+    banshee: { n: 'Banshee', w: 'Schrei', d: 'Fliegender Geist mit einem Schrei, der alles im Umkreis trifft. Je länger der Gegner in der Nähe bleibt, desto mehr Schaden nimmt er. Sie darf sich beim Schreien bewegen, also bleib dran. Säulen halten den Schrei nicht auf.' },
+    manticore: { n: 'Mantikor', w: 'Schwanzstacheln', d: 'Verschießt Stacheln aus dem Schwanz. Sie sind langsam und schwach, dafür hält er mehr aus als ein Bogenschütze. Gut für lange Duelle aus der Ferne.' },
+    goblin: { n: 'Goblin', w: 'Keule', d: 'Dunkles Gegenstück zum Ritter mit denselben Werten. Er muss nah heran und schlägt dann in schneller Folge zu. Schicke mehrere nacheinander, um große Gegner zu schwächen.' },
+    earth: { n: 'Erdelementar', w: 'Felsbrocken', d: 'Das zäheste Elementarwesen. Es kämpft wie ein Golem: schwere, langsame Felsen und ein langsamer Gang.' },
+    water: { n: 'Wasserelementar', w: 'Welle', d: 'Hält viel aus und schickt langsame Wellen mit mäßigem Schaden.' },
+    air: { n: 'Luftelementar', w: 'Böe', d: 'Ausgewogen: schießt recht oft und zügig, richtet aber wenig Schaden an.' },
+    fire: { n: 'Feuerelementar', w: 'Flamme', d: 'Das gefährlichste Elementarwesen: schnelle, starke Flammen in kurzer Folge. Dafür hält es am wenigsten aus.' }
+  },
+  // ask = Fragen in der Reihenfolge der Auswahl
+  spells: {
+    teleport: { n: 'Teleport', d: 'Eigene Figur auf ein freies Feld oder auf einen Gegner versetzen.', ask: ['Welche eigene Figur?', 'Wohin?'] },
+    heal: { n: 'Heilen', d: 'Eine verwundete eigene Figur vollständig heilen.', ask: ['Wen heilen?'] },
+    shift: { n: 'Zeitwende', d: 'Den Helligkeitszyklus umkehren. Am Extrempunkt springt er zum anderen Extrem.', ask: [] },
+    exchange: { n: 'Tausch', d: 'Zwei beliebige Figuren tauschen die Plätze.', ask: ['Erste Figur?', 'Zweite Figur?'] },
+    element: { n: 'Elementar rufen', d: 'Ein zufälliges Elementarwesen greift eine gegnerische Figur an.', ask: ['Wen angreifen?'] },
+    revive: { n: 'Erwecken', d: 'Eine gefallene Figur neben den Magier zurückholen.', ask: ['Wen erwecken?', 'Auf welches Feld?'] },
+    imprison: { n: 'Einkerkern', d: 'Eine gegnerische Figur an ihr Feld fesseln, bis der Zyklus sie befreit.', ask: ['Wen einkerkern?'] }
+  },
+  // Jeder Abschnitt: [Überschrift, Absatz] oder [Überschrift, [Listenpunkte]]
+  help: {
+    tabs: { rules: 'Regeln', units: 'Figuren', controls: 'Bedienung' },
+    elementals: 'Elementarwesen', elementalsNote: 'Sie erscheinen nur durch den Zauber „Elementar rufen“, kämpfen einmal und verschwinden wieder. Die Feldfarbe hat auf sie keinen Einfluss.',
+    rules: [
+      ['Ziel', 'Besetze alle fünf leuchtenden Kraftpunkte oder besiege alle gegnerischen Figuren. Auch wer die letzte gegnerische Figur einkerkert, gewinnt.'],
+      ['Das Brett', 'Helle Felder stärken Licht, dunkle stärken Dunkel. Violette Felder mit goldenem Rahmen wechseln ihre Farbe, sobald beide Seiten gezogen haben. Figuren auf Kraftpunkten heilen und sind gegen Zauber geschützt.'],
+      ['Ziehen', 'Bodenfiguren laufen waagerecht und senkrecht und kommen nicht durch besetzte Felder. Fliegende und teleportierende Figuren ziehen auch diagonal und über andere hinweg.'],
+      ['Kämpfen', 'Ziehst du auf ein gegnerisches Feld, beginnt der Kampf in der Arena. Der Sieger behält das Feld und seine Wunden.'],
+      ['Säulen', 'Säulen halten Schüsse auf. Gleicht ihre Farbe dem Boden, versinken sie und der Weg ist frei. Halb versunken bremsen sie nur.'],
+      ['Lange Kämpfe', 'Nach 75 Sekunden setzt Erschöpfung ein: Beide verlieren stetig Leben.']
+    ],
+    controls: [
+      ['Auf dem Brett', ['Touch: Tippen wählt, Wischen dreht, zwei Finger zoomen, drehen und verschieben.', 'Maus: Klicken wählt, Ziehen dreht, Rad zoomt, rechte Taste verschiebt.', 'Tasten: Pfeile oder WASD bewegen den Zeiger, Eingabe wählt, Q und E drehen, Z zaubert, Esc bricht ab.']],
+      ['In der Arena', ['Touch: links laufen, rechts angreifen.', 'Maus und Tasten: WASD oder Pfeile laufen, Leertaste greift an, die linke Maustaste zielt auf den Mauszeiger.', 'Zu zweit: Licht mit WASD und Leertaste, Dunkel mit Pfeilen und Eingabe.', 'Beim Angreifen steht deine Figur still. Ohne Richtung zielt sie auf den Gegner.']]
+    ]
+  }
+});
