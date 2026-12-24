@@ -1,2 +1,2 @@
 /* Versionsnummer für die Anzeige im Spiel. package.json und AndroidManifest.xml müssen dazu passen (prüft npm test). */
-self.VERSION='1.4.0';
+self.VERSION='1.4.1';

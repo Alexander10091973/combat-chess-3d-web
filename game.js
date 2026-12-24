@@ -124,13 +124,15 @@ const human=side=>cfg.mode==='duo'||cfg.human===side, myTurn=()=>screen_==='play
 function say(t,ms=2400){ const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(say.t); say.t=setTimeout(()=>e.classList.remove('on'),ms); }
 const pos=(x,y)=>'ABCDEFGHI'[x]+(y+1);
 let shadowN=3;
+// Helligkeitszyklus: Sonne, sechs Stufen, Mond. Das Ziel des Wechsels leuchtet.
+const SUN='<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>', MOON='<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+const sky=()=>(S.dir>0?SUN:SUN.replace('"sun"','"sun to"'))+STC.map((c,i)=>`<i class="${i===S.stage?'on':''}" style="background:#${c.getHexString()}"></i>`).join('')+(S.dir>0?MOON.replace('"moon"','"moon to"'):MOON), trend=()=>U(S.dir>0?'darker':'lighter');
 function hud(){
   shadowN=3;
   const play=screen_==='play'; $('#top').hidden=$('#act').hidden=!play; $('#fight').hidden=screen_!=='arena'; if (!play) $('#info').hidden=true;
   $('#turnName').textContent=U('turn',{side:side(S.turn)}); $('#turnName').style.color=S.turn?'#a9aeff':'#f2b52c';
   $('#turnHint').textContent=!human(S.turn)?U('thinking'):spell?sp(spell).n+': '+sp(spell).ask[picked.length]:sel?U('chooseTarget'):U('chooseUnit');
-  $('#dots').innerHTML=STC.map((c,i)=>`<i class="${i===S.stage?'on':''}" style="background:#${c.getHexString()}"></i>`).join('');
-  $('#cycText').textContent=U('stage')[S.stage]+' → '+U(S.dir>0?'darker':'lighter');
+  $('#dots').innerHTML=sky(); $('#cycText').textContent=trend(); $('#cycle').setAttribute('aria-label',`${U('cycle')}: ${U('stage')[S.stage]}. ${trend()}. ${U('explain')}`); if ($('#light')) $('#light').innerHTML=lightText();
   $('#bCancel').hidden=!(sel||spell); $('#bSpell').hidden=!$('#bCancel').hidden; const m=R.mage(S,S.turn); $('#bSpell').disabled=!myTurn()||!m||m.jail||!S.spells[S.turn].length;
   mark();
 }
@@ -341,6 +343,8 @@ function start(){
 }
 function menu(){ sheet(`<h2>${U(screen_==='arena'?'pause':'menu')}</h2><div class="row">${B('keepPlaying','close','main')}</div><div class="row">${B('help','help')}${B(cfg.sound?'soundOn':'soundOff','sound')}</div><div class="row">${B('resetView','home')}${B('toStart','start')}</div><div class="row"><button data-do="board">${RS('title')}</button></div>${screen_==='play'?fightSeg():''}<div class="opt"><span>${U('language')}</span><select id="lang" aria-label="${U('language')}">${langs()}</select></div>${ver()}`); back=menu; }
 function spells(){ if (!myTurn()) return; clear(); info(null); hud(); sheet(`<h2>${U('spells')}</h2><p>${U('spellsOnce')}</p>${S.spells[S.turn].map(k=>`<button class="sp" data-spell="${k}" ${R.canCast(S,k)?'':'disabled'}>${sp(k).n}<small>${sp(k).d}</small></button>`).join('')}<div class="row">${B('cancel','close')}</div>`); }
+const lightText=()=>`<div class="sky" aria-hidden="true">${sky()}</div><p><b>${U('lightNow',{stage:U('stage')[S.stage]})} ${trend()}.</b></p><p>${U('lightHow')}</p>${[0,1].map(i=>`<div class="pow">${i?MOON:SUN}<p>${U(i?'lightDark':'lightLight')}<br><b>${U('lightBonus',{side:side(i),n:R.bonus(i,S.stage)})}</b></p></div>`).join('')}<p class="hint">${U('lightFixed')}</p>`;
+function light(){ sheet(`<h2>${U('lightTitle')}</h2><div id="light">${lightText()}</div><div class="row">${B('keepPlaying','close','main')}</div>`); }
 function reviveList(){ sheet(`<h2>${U('whoRevive')}</h2>${R.spellTargets(S,'revive',[]).map(t=>`<button class="sp" data-dead="${t.id}">${uname(R.unit(S,t.id).t)}</button>`).join('')}<div class="row">${B('cancel','close')}</div>`); }
 
 /* ---------- Anleitung ---------- */
@@ -407,7 +411,7 @@ $('#sheet').addEventListener('click',e=>{
   else ({close:closeSheet,back:()=>back?back():closeSheet(),start:()=>{ token++; tws.length=0; ar=null; arDone=null; board.visible=true; arena.visible=false; parts.length=0; busy=false; clear(); start(); sync(); },help,board:()=>scores(),scoresBack:()=>scores(boardTab),account,acCopy,acSave,install,instNow:async()=>{ const ok=await Install.prompt(); say(t_(ok?'inst.started':'inst.failed')); start(); },new:()=>{ begin(true); },new2:()=>begin(true),resume:()=>{ const d=load(); S=d.S; cfg={...cfg,...d.cfg}; begin(false); },sound:()=>{ cfg.sound=!cfg.sound; save(); menu(); },home:()=>{ homeView(); closeSheet(); }})[D.do]();
 });
 $('#sheet').addEventListener('change',e=>{ if (e.target.id!=='lang') return; Lang.set(e.target.value,true); hud(); screen_==='start'?start():menu(); });
-$('#bMenu').onclick=menu; $('#bPause').onclick=menu; $('#bSpell').onclick=spells; $('#bCancel').onclick=()=>{ clear(); info(null); hud(); }; $('#bL').onclick=()=>turnView(-1); $('#bR').onclick=()=>turnView(1);
+$('#bMenu').onclick=menu; $('#cycle').onclick=light; $('#bPause').onclick=menu; $('#bSpell').onclick=spells; $('#bCancel').onclick=()=>{ clear(); info(null); hud(); }; $('#bL').onclick=()=>turnView(-1); $('#bR').onclick=()=>turnView(1);
 // Zurück-Taste der Android-App: true = im Spiel verarbeitet
 window.appBack=()=>{ if (screen_==='start') { if ($('#sheet').classList.contains('help')){ start(); return true; } return false; } if (!$('#sheet').hidden) $('#sheet').classList.contains('help')&&back?back():closeSheet(); else if (sel||spell){ clear(); info(null); hud(); } else menu(); return true; };
 

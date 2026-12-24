@@ -4,7 +4,11 @@ Lang.add('en', {
   ui: {
     side: ['Light', 'Dark'],
     stage: ['White', 'Light', 'Fairly light', 'Fairly dark', 'Dark', 'Black'],
-    darker: 'darker', lighter: 'lighter',
+    darker: 'Getting darker', lighter: 'Getting lighter', explain: 'Open explanation',
+    lightTitle: 'Sun and moon', lightNow: 'Right now: {stage}.',
+    lightHow: 'The purple squares with a golden frame drift back and forth between light and dark. Once both sides have moved, they shift by one step.',
+    lightLight: 'The lighter these squares are, the stronger Light fights there.', lightDark: 'The darker these squares are, the stronger Dark fights there.',
+    lightBonus: '{side} now has +{n} life in fights there.', lightFixed: 'All other squares always stay light or always stay dark.',
     turn: '{side} to move', thinking: 'The computer is thinking …', chooseTarget: 'Choose a target', chooseUnit: 'Choose a piece or cast a spell',
     cast: 'Cast spell', cancel: 'Cancel', attack: 'Attack', menu: 'Menu', pause: 'Pause', cycle: 'Light cycle',
     turnLeft: 'Rotate view left', turnRight: 'Rotate view right', board: 'Game board. Arrow keys move the cursor, Enter selects.',

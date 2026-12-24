@@ -17,15 +17,20 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #turn,#cycle{background:var(--pl);border-radius:12px;padding:6px 14px}
 #turn{display:flex;flex-direction:column;justify-content:center;flex:0 1 330px;line-height:1.2}
 #turnName{font:700 25px/1 Titel,serif}#turnHint{font-size:15px}
-#cycle{margin-left:auto;display:flex;flex-direction:column;justify-content:center;gap:3px;flex:none}
-#dots{display:flex;gap:4px}#dots i{width:19px;height:19px;border-radius:50%;box-shadow:inset 0 0 0 1px #f9efd955}
-#dots i.on{box-shadow:0 0 0 3px var(--go)}#cycText{font-size:14px;line-height:1.1}
+#cycle{margin-left:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:none;font-weight:500}#cycle:hover{background:#35275a}
+#dots,.sky{display:flex;gap:4px;align-items:center}#dots i,.sky i{width:19px;height:19px;border-radius:50%;box-shadow:inset 0 0 0 1px #f9efd955}
+#dots i.on,.sky i.on{box-shadow:0 0 0 3px var(--go)}#cycText{font-size:14px;line-height:1.1}
+/* Sonne und Mond: das Ziel des Wechsels leuchtet, das andere ist gedämpft */
+.sun{color:var(--go)}.sun circle,.moon path{fill:currentColor}.moon{color:var(--cr)}#dots svg,.sky svg{width:22px;height:22px;flex:none;opacity:.4}#dots svg.to,.sky svg.to{opacity:1}
+.sky{justify-content:center;gap:8px;margin:6px 0 14px}.sky i{width:28px;height:28px}.sky svg{width:40px;height:40px}
+.pow{display:flex;align-items:center;gap:12px;margin:10px 0}.pow svg{width:32px;height:32px;flex:none}#box .pow p{margin:0;line-height:1.3}
 #act{position:fixed;bottom:calc(14px + var(--sb));left:50%;transform:translateX(-50%);display:flex;gap:10px}
 #act .main{min-width:130px}
 #info{position:fixed;left:calc(10px + var(--sl));bottom:calc(14px + var(--sb));width:290px;background:var(--pl);border-radius:14px;padding:12px 16px}
 #info h3{font:700 27px/1 Titel,serif;margin:0 0 4px}#info p{margin:0;font-size:15px;line-height:1.3}
 .bar{height:9px;border-radius:5px;background:#0005;margin:7px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--go)}.bar.d i{background:var(--cr)}
-@media(max-width:760px){#info{left:10px;right:10px;width:auto;bottom:calc(74px + var(--sb));padding:9px 14px}#cycle{padding:6px 10px}#dots i{width:14px;height:14px}#turn{padding:6px 11px}}
+@media(max-width:760px){#info{left:10px;right:10px;width:auto;bottom:calc(74px + var(--sb));padding:9px 14px}#cycle{padding:6px 8px}#dots{gap:3px}#dots i{width:12px;height:12px}#dots svg{width:18px;height:18px}#turn{padding:6px 11px}}
+@media(max-width:380px){#dots{gap:2px}#dots i{width:9px;height:9px}#dots i.on{box-shadow:0 0 0 2px var(--go)}#dots svg{width:16px;height:16px}.sky{gap:4px}.sky i{width:24px;height:24px}.sky svg{width:34px;height:34px}}
 @media(max-height:480px){#info{width:230px;font-size:14px;bottom:10px}#info h3{font-size:22px}}
 #toast{position:fixed;top:calc(84px + var(--st));left:50%;transform:translate(-50%,-10px);background:var(--iv);color:var(--pl);border-radius:12px;padding:9px 16px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100% - 24px);text-align:center;z-index:3}
 #toast.on{opacity:1;transform:translate(-50%,0)}

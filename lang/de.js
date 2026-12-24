@@ -4,7 +4,11 @@ Lang.add('de', {
   ui: {
     side: ['Licht', 'Dunkel'],
     stage: ['Weiß', 'Hell', 'Leicht hell', 'Leicht dunkel', 'Dunkel', 'Schwarz'],
-    darker: 'dunkler', lighter: 'heller',
+    darker: 'Es wird dunkler', lighter: 'Es wird heller', explain: 'Erklärung öffnen',
+    lightTitle: 'Sonne und Mond', lightNow: 'Gerade: {stage}.',
+    lightHow: 'Die violetten Felder mit goldenem Rahmen wandern zwischen Hell und Dunkel hin und her. Haben beide Seiten gezogen, geht es eine Stufe weiter.',
+    lightLight: 'Je heller diese Felder sind, desto stärker kämpft dort Licht.', lightDark: 'Je dunkler diese Felder sind, desto stärker kämpft dort Dunkel.',
+    lightBonus: '{side} hat dort jetzt +{n} Leben im Kampf.', lightFixed: 'Alle anderen Felder bleiben immer hell oder immer dunkel.',
     turn: '{side} am Zug', thinking: 'Der Computer überlegt …', chooseTarget: 'Ziel wählen', chooseUnit: 'Figur wählen oder zaubern',
     cast: 'Zaubern', cancel: 'Abbrechen', attack: 'Angriff', menu: 'Menü', pause: 'Pause', cycle: 'Helligkeitszyklus',
     turnLeft: 'Ansicht nach links drehen', turnRight: 'Ansicht nach rechts drehen', board: 'Spielbrett. Pfeiltasten bewegen den Zeiger, Eingabe wählt.',

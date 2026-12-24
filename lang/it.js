@@ -4,7 +4,11 @@ Lang.add('it', {
   ui: {
     side: ['Luce', 'Tenebre'],
     stage: ['Bianco', 'Chiaro', 'Semichiaro', 'Semiscuro', 'Scuro', 'Nero'],
-    darker: 'più scuro', lighter: 'più chiaro',
+    darker: 'Si fa più scuro', lighter: 'Si fa più chiaro', explain: 'Apri la spiegazione',
+    lightTitle: 'Sole e luna', lightNow: 'Adesso: {stage}.',
+    lightHow: 'Le caselle viola con cornice dorata passano dal chiaro allo scuro e viceversa. Quando entrambe le parti hanno mosso, cambiano di un livello.',
+    lightLight: 'Più queste caselle sono chiare, più la Luce è forte in duello.', lightDark: 'Più queste caselle sono scure, più le Tenebre sono forti in duello.',
+    lightBonus: '{side}: ora +{n} vita nei duelli su queste caselle.', lightFixed: 'Tutte le altre caselle restano sempre chiare o sempre scure.',
     turn: 'Turno: {side}', thinking: 'Il computer sta pensando …', chooseTarget: 'Scegli la destinazione', chooseUnit: 'Scegli un pezzo o lancia una magia',
     cast: 'Magia', cancel: 'Annulla', attack: 'Attacca', menu: 'Menu', pause: 'Pausa', cycle: 'Ciclo della luce',
     turnLeft: 'Ruota la vista a sinistra', turnRight: 'Ruota la vista a destra', board: 'Scacchiera. Le frecce muovono il cursore, Invio seleziona.',
