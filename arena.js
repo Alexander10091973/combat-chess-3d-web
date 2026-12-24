@@ -43,7 +43,7 @@ function step(a,dt,inp){
     if (ml>.2){ f.fx=mx/hyp(mx,mz); f.fz=mz/hyp(mx,mz); }
     const root_=(t.kind==='area'&&f.form==='phoenix'&&f.act>0);
     if (!c.fire && !root_ && ml>.08){
-      let v=SPEED*(t.slow?.75:t.kind==='shot'?1:1.15);   // Nahkämpfer sind im Vorteil beim Aufschließen
+      let v=SPEED*(t.slow?.75:t.kind==='shot'?1:1.35);   // Nahkämpfer sind im Vorteil beim Aufschließen
       for (const w of a.walls) if (w.st===1 && hyp(w.x-f.x,w.z-f.z)<w.r+.45) v*=.45;
       f.vx=mx*v; f.vz=mz*v; f.x+=f.vx*dt; f.z+=f.vz*dt;
     }
@@ -85,8 +85,8 @@ function think(a,i,skill,dt){
   const f=a.f[i], o=a.f[1-i], t=T[f.form], m=f.ai, out={mx:0,mz:0,fire:false};
   if (f.hp<=0 || o.hp<=0) return out;
   const dx=o.x-f.x, dz=o.z-f.z, d=hyp(dx,dz)||.01, ux=dx/d, uz=dz/d;
-  m.t-=dt; if (m.t<=0){ m.t=.5+Math.random()*.9; m.s=Math.random()<.5?-1:1; m.err=(Math.random()-.5)*[.5,.24,.1][skill]; }
-  let sx=0, sz=0; const react=[.42,.24,.12][skill];
+  m.t-=dt; if (m.t<=0){ m.t=.5+Math.random()*.9; m.s=Math.random()<.5?-1:1; m.err=(Math.random()-.5)*[.5,.3,.1][skill]; }
+  let sx=0, sz=0; const react=[.42,.28,.14][skill];
   for (const q of a.shots) if (q.side!==f.side && q.age>react){
     const rx=f.x-q.x, rz=f.z-q.z, al=rx*q.dx+rz*q.dz; if (al<0 || al>q.v*.9) continue;
     const px=rx-q.dx*al, pz=rz-q.dz*al, miss=hyp(px,pz);
@@ -111,8 +111,8 @@ function think(a,i,skill,dt){
     else if (!danger || skill<1){
       const clear=!a.walls.some(w=>{ if (w.st!==2) return false; const wx=w.x-f.x, wz=w.z-f.z, al=wx*ux+wz*uz; return al>0&&al<d&&Math.abs(wx*uz-wz*ux)<w.r+.2; });
       m.wait=(m.wait||0)+dt;
-      if (clear && m.wait>[.5,.18,.04][skill]){ m.wait=0; out.fire=true;
-        const lead=[0,.55,.9][skill]*d/(SHOT*t.sp), ax=dx+o.vx*lead, az=dz+o.vz*lead, e=m.err||0;
+      if (clear && m.wait>[.5,.28,.04][skill]){ m.wait=0; out.fire=true;
+        const lead=[0,.4,.9][skill]*d/(SHOT*t.sp), ax=dx+o.vx*lead, az=dz+o.vz*lead, e=m.err||0;
         out.ax=ax*Math.cos(e)-az*Math.sin(e); out.az=ax*Math.sin(e)+az*Math.cos(e); }
     }
     if (out.fire && out.ax===undefined){ out.ax=dx; out.az=dz; }
