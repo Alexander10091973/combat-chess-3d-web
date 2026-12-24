@@ -22,9 +22,11 @@ function wall(a,w){                 // eigener Helligkeitszyklus 0..5..0
   const p=(w.ph+a.t*w.sp)%10; w.lum=p<=5?p:10-p;
   const d=Math.abs(w.lum-a.stage); w.st = d<.75?0 : d<1.35?1 : 2;   // 0 offen, 1 bremst, 2 fest
 }
+const winding=f=>{ const t=T[f.form]; return f.act>0 && !!t.wind && t.act-f.act<t.wind; };
 function hit(a,f,d,x,z){
   if (f.hp<=0 || a.over>1.1) return;
   if (f.form==='phoenix' && f.act>0) { a.ev.push({k:'block',x,z}); return; }
+  if (winding(f)){ f.act=0; a.ev.push({k:'stop',side:f.side,x:f.x,z:f.z}); }     // Treffer beim Ausholen bricht den Schrei ab
   f.hp-=d; f.hurt=.25; a.ev.push({k:'hit',side:f.side,d,x,z});
   if (f.hp<=0){ f.hp=0; f.act=0; a.ev.push({k:'dead',side:f.side,x:f.x,z:f.z}); }
 }
@@ -43,7 +45,7 @@ function step(a,dt,inp){
     if (ml>.2){ f.fx=mx/hyp(mx,mz); f.fz=mz/hyp(mx,mz); }
     const root_=(t.kind==='area'&&f.form==='phoenix'&&f.act>0);
     if (!c.fire && !root_ && ml>.08){
-      let v=SPEED*(t.slow?.75:t.kind==='shot'?1:1.35);   // Nahkämpfer sind im Vorteil beim Aufschließen
+      let v=SPEED*(t.run||1)*(f.act>0?t.drag||1:1);
       for (const w of a.walls) if (w.st===1 && hyp(w.x-f.x,w.z-f.z)<w.r+.45) v*=.45;
       f.vx=mx*v; f.vz=mz*v; f.x+=f.vx*dt; f.z+=f.vz*dt;
     }
@@ -57,12 +59,11 @@ function step(a,dt,inp){
       else if (t.kind==='melee'){
         const ex=o.x-f.x, ez=o.z-f.z, d=hyp(ex,ez);
         if (d<1.75 && (d<.8 || (ex*dx+ez*dz)/d>.35)) hit(a,o,t.dmg,o.x,o.z);
-      } else { f.act = f.form==='phoenix'?1.3:1.5; f.cd+=f.act*.5; f.dealt=0; f.pre=f.form==='phoenix'?2:0; }
+      } else { f.act=t.act; f.cd+=f.act*.5; f.dealt=0; f.pre=f.form==='phoenix'?2:0; }
     }
     if (f.act>0){
       f.act=Math.max(0,f.act-dt);
-      const rad=f.form==='phoenix'?2.7:3.4;
-      if (hyp(o.x-f.x,o.z-f.z)<rad+.3 && o.hp>0){
+      if (t.act-f.act>=(t.wind||0) && hyp(o.x-f.x,o.z-f.z)<t.rad+.3 && o.hp>0){
         f.pre += dt*(f.form==='phoenix'?7.5:6.5);
         while (f.pre>=1 && f.dealt<t.dmg){ f.pre-=1; f.dealt++; hit(a,o,1,o.x,o.z); }
       }
@@ -94,8 +95,9 @@ function think(a,i,skill,dt){
   }
   const danger=sx||sz;
   if (danger && f.form==='phoenix' && f.cd===0){ out.fire=true; return out; }
-  if (o.act>0 && d<4){ sx=-ux; sz=-uz; }
-  if (danger || (o.act>0 && d<4)){ out.mx=sx; out.mz=sz; }
+  const flee=o.act>0 && d<T[o.form].rad+.7 && !(t.kind==='melee' && winding(o));
+  if (flee){ sx=-ux; sz=-uz; }
+  if (danger || flee){ out.mx=sx; out.mz=sz; }
   else if (t.kind==='shot'){
     const near=T[o.form].kind==='shot'?5:6.5, k=d<near?-1:d>near+2.5?1:0;
     out.mx=ux*k - uz*m.s*.9; out.mz=uz*k + ux*m.s*.9;
@@ -107,7 +109,7 @@ function think(a,i,skill,dt){
   for (const w of a.walls) if (w.st===2){ const wx=w.x-f.x, wz=w.z-f.z, wd=hyp(wx,wz); if (wd<1.5 && wx*out.mx+wz*out.mz>0){ out.mx+=-wz/wd*m.s*1.2; out.mz+=wx/wd*m.s*1.2; } }
   if (f.cd===0){
     if (t.kind==='melee') out.fire=d<1.65;
-    else if (t.kind==='area') out.fire=d<(f.form==='phoenix'?2:2.7);
+    else if (t.kind==='area') out.fire=d<t.rad-.7;
     else if (!danger || skill<1){
       const clear=!a.walls.some(w=>{ if (w.st!==2) return false; const wx=w.x-f.x, wz=w.z-f.z, al=wx*ux+wz*uz; return al>0&&al<d&&Math.abs(wx*uz-wz*ux)<w.r+.2; });
       m.wait=(m.wait||0)+dt;

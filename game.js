@@ -243,6 +243,7 @@ function events(){
   for (const e of ar.ev){
     if (e.k==='fire'){ const t=T[e.form]; if (t.kind==='melee'){ noise(.12,3500,.18); const f=AF[e.side]; f.lunge=.18; } else if (e.form==='phoenix') noise(1.1,900,.35); else if (e.form==='banshee') tone(900,1.3,'sawtooth',.06,350); else if (t.rock) noise(.25,400,.35); else tone(700*t.sp,.2,'triangle',.12,200); tap[e.side]=0; }
     else if (e.k==='hit'){ burst(e.x,.8,e.z,'#ffd84a',e.d>1?18:3); tone(150,.18,'square',.1,60); if (navigator.vibrate&&touch&&human(e.side)&&e.d>1) try{navigator.vibrate(35);}catch(x){} }
+    else if (e.k==='stop'){ burst(e.x,1,e.z,'#cfeee4',14,3); tone(260,.2,'square',.09,90); }
     else if (e.k==='block'){ burst(e.x,.7,e.z,'#f9efd9',6,2); noise(.08,1500,.12); }
     else if (e.k==='ready'){ if (human(e.side)) tone(e.side?330:880,.09,'sine',.07); $$('.fire')[e.side].classList.add('ok'); }
     else if (e.k==='dead'){ burst(e.x,.7,e.z,e.side?'#8288f5':'#f2b52c',46,5); noise(.6,700,.4); tone(200,.7,'sawtooth',.12,40); $('#big').textContent=ar.f[1-e.side].hp>0?U('wins',{unit:uname(ar.f[1-e.side].t)}):U('bothFell'); }
@@ -255,7 +256,7 @@ function drawArena(dt){
   const t=ar.t;
   ar.f.forEach((f,i)=>{ const o=AF[i]; o.g.visible=f.hp>0; let lx=0; if (o.lunge>0){ o.lunge-=dt; lx=Math.sin(Math.max(0,o.lunge)/.18*Math.PI)*.5; }
     const mv=Math.hypot(f.vx,f.vz)>.1, a=Math.atan2(f.fx,f.fz); o.g.position.set(f.x+f.fx*lx,mv?Math.abs(Math.sin(t*11))*.14:0,f.z+f.fz*lx); o.b.rotation.y=o.h.rotation.y=a; o.b.rotation.x=0; o.b.material=f.hurt>0?matHurt:o.base;
-    o.bl.visible=f.act>0; if (f.act>0){ const r=(f.form==='phoenix'?2.7:3.4)/1.6, k=.86+.14*Math.sin(t*22); o.bl.scale.set(r*k,r*k*.6,r*k); o.bl.rotation.y=t*4; }
+    o.bl.visible=f.act>0; if (f.act>0){ const T0=T[f.form], wind=T0.wind?Math.min(1,.25+.75*(T0.act-f.act)/T0.wind):1, r=T0.rad/1.6*wind, k=.86+.14*Math.sin(t*22); o.bl.scale.set(r*k,r*k*.6,r*k); o.bl.rotation.y=t*4; }
     const e=$$('.life')[i]; e.querySelector('u').style.width=Math.max(0,f.hp/f.max*100)+'%'; e.children[2].textContent=U('life',{n:num(Math.max(0,f.hp))}); });
   ar.walls.forEach((w,i)=>{ const o=wallM[i], h=w.st===2?1.9:w.st===1?.9:.06; o.scale.y=lerp(o.scale.y,h,Math.min(1,dt*10)); o.position.y=o.scale.y/2; const k=Math.floor(w.lum); o.material.color.copy(STC[k]).lerp(STC[Math.min(5,k+1)],w.lum-k); o.material.opacity=w.st===2?1:w.st===1?.6:.3; o.castShadow=w.st>0; });
   const live=new Set(ar.shots); for (const [s,o] of shotM) if (!live.has(s)){ arena.remove(o); shotM.delete(s); }

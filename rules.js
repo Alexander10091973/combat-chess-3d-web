@@ -3,33 +3,35 @@
 'use strict';
 const N = 9;
 // Grundregel: Kein Treffer besiegt eine unverletzte Figur (größter Schaden < kleinstes Leben, prüft npm test).
+// run = Lauftempo (1 = normal), Flächenangriff: rad = Umkreis, act = Dauer in s, wind = Ausholen ohne Schaden in s, drag = Lauftempo dabei
 // hp, Schaden, cd = Pause in s, sp = Geschosstempo (1 = 100 %), kind: shot | melee | area, val = Wert für die KI
 const T = {
   wizard:  {side:0, mv:'tele', r:3, hp:10, dmg:7, cd:1.33, sp:.65, kind:'shot', val:14},
   djinn:   {side:0, mv:'fly', r:4, hp:14.5, dmg:5.5, cd:1.5, sp:.6, kind:'shot', val:10},
-  phoenix: {side:0, mv:'fly', r:5, hp:13, dmg:7, cd:2.3, sp:0, kind:'area', val:10},
-  unicorn: {side:0, mv:'walk', r:4, hp:10.5, dmg:5, cd:1.2, sp:.65, kind:'shot', val:8},
-  golem:   {side:0, mv:'walk', r:3, hp:16, dmg:7, cd:1.67, sp:.5, kind:'shot', rock:1, val:7, slow:1},
+  phoenix: {side:0, mv:'fly', r:5, hp:13, dmg:7, cd:2.3, sp:0, kind:'area', run:1.15, rad:2.7, act:1.3, val:10},
+  unicorn: {side:0, mv:'walk', r:4, hp:10.5, dmg:5, cd:1.2, sp:.65, kind:'shot', run:1.1, val:8},
+  golem:   {side:0, mv:'walk', r:3, hp:16, dmg:7, cd:1.85, sp:.5, kind:'shot', rock:1, run:.75, val:7},
   valkyrie:{side:0, mv:'fly', r:3, hp:10.5, dmg:6, cd:1.33, sp:.55, kind:'shot', val:5},
   archer:  {side:0, mv:'walk', r:3, hp:8.5, dmg:5, cd:1.2, sp:.6, kind:'shot', val:3},
-  knight:  {side:0, mv:'walk', r:3, hp:8, dmg:3.5, cd:.67, sp:0, kind:'melee', val:2},
+  knight:  {side:0, mv:'walk', r:3, hp:8, dmg:3.5, cd:.67, sp:0, kind:'melee', run:1.3, val:2},
   sorceress:{side:1, mv:'tele', r:3, hp:10, dmg:6.5, cd:1.33, sp:.7, kind:'shot', val:14},
-  dragon:  {side:1, mv:'fly', r:4, hp:18, dmg:7.5, cd:1.6, sp:.55, kind:'shot', val:12},
+  dragon:  {side:1, mv:'fly', r:4, hp:17.5, dmg:7.5, cd:1.7, sp:.55, kind:'shot', val:12},
   shifter: {side:1, mv:'fly', r:5, hp:9.5, dmg:0, cd:1, sp:0, kind:'copy', val:10},
-  basilisk:{side:1, mv:'walk', r:3, hp:9.5, dmg:5, cd:1.2, sp:.6, kind:'shot', val:8},
-  troll:   {side:1, mv:'walk', r:3, hp:15.5, dmg:7, cd:1.67, sp:.5, kind:'shot', rock:1, val:7, slow:1},
-  banshee: {side:1, mv:'fly', r:3, hp:13, dmg:7, cd:1.67, sp:0, kind:'area', val:5},
+  basilisk:{side:1, mv:'walk', r:3, hp:10.5, dmg:5, cd:1.2, sp:.6, kind:'shot', val:8},
+  troll:   {side:1, mv:'walk', r:3, hp:15.5, dmg:7, cd:1.85, sp:.5, kind:'shot', rock:1, run:.75, val:7},
+  banshee: {side:1, mv:'fly', r:3, hp:16, dmg:7, cd:1, sp:0, kind:'area', run:1.1, rad:3.2, act:1.5, wind:.25, drag:.7, val:5},
   manticore:{side:1, mv:'walk', r:3, hp:11, dmg:5.5, cd:1.2, sp:.55, kind:'shot', val:3},
-  goblin:  {side:1, mv:'walk', r:3, hp:8, dmg:3.5, cd:.67, sp:0, kind:'melee', val:2},
-  earth:   {el:1, hp:16.5, dmg:7, cd:1.67, sp:.5, kind:'shot', rock:1, slow:1, val:0},
+  goblin:  {side:1, mv:'walk', r:3, hp:8, dmg:3.5, cd:.67, sp:0, kind:'melee', run:1.3, val:2},
+  earth:   {el:1, hp:16.5, dmg:7, cd:1.67, sp:.5, kind:'shot', rock:1, run:.75, val:0},
   water:   {el:1, hp:13.5, dmg:5, cd:1.67, sp:.45, kind:'shot', val:0},
   air:     {el:1, hp:11.5, dmg:4.5, cd:1.17, sp:.55, kind:'shot', val:0},
   fire:    {el:1, hp:9.5, dmg:6, cd:1, sp:.6, kind:'shot', val:0}
 };
-// Volle Lebenspunkte früherer Fassungen (1 = bis 1.4, 2 = 1.5.0). Damit rechnet upgrade() Spielstände um, Wunden bleiben anteilig erhalten
-const BAL = 3, HP_OLD = {
+// Volle Lebenspunkte früherer Fassungen (1 = bis 1.4, 2 = 1.5.0, 3 = 1.5.1). Damit rechnet upgrade() Spielstände um, Wunden bleiben anteilig erhalten
+const BAL = 4, HP_OLD = {
   1: {wizard:9.5, djinn:14.5, phoenix:11.5, unicorn:8.5, golem:14.5, valkyrie:7.5, archer:4.5, knight:4.5, sorceress:9.5, dragon:16.5, basilisk:5.5, troll:13.5, banshee:7.5, manticore:7.5, goblin:4.5},
-  2: {unicorn:9, basilisk:8}
+  2: {unicorn:9, basilisk:8, banshee:13, dragon:18},
+  3: {basilisk:9.5, banshee:13, dragon:18}
 };
 function upgrade(s){
   const old = HP_OLD[s.bal||1];
