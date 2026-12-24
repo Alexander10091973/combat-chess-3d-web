@@ -181,15 +181,16 @@ function next(){
   if (!human(S.turn)){ busy=true; const my=token; setTimeout(()=>{ if (my!==token) return; const go=()=>{ if (my!==token) return; if (screen_==='play'&&$('#sheet').hidden) act(R.choose(S,cfg.level)); else setTimeout(go,250); }; go(); },calm?200:550); }
 }
 const RS=(k,v)=>t_('res.'+k,v), esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const online=()=>Install.place!=='preview'&&Results.enabled(), pubB=r=>`<button data-pub="${esc(r.id)}" aria-pressed="${!!r.pub}">${RS(r.pub?'withdraw':'publish')}</button>`;
 function record(){                       // Partie einmalig festhalten; true = neu
   if (S.saved) return false; const o=S.over, c=Results.settings(), ai=cfg.mode==='ai';
   const who=i=>ai?(i===cfg.human?{name:c.name||RS('you')}:{name:'Computer',isBot:true,level:cfg.level}):{name:i?c.name2||RS('other'):c.name||RS('you')}, players=[0,1].map(i=>({...who(i),side:i,left:R.living(S,i).length}));
   Results.add({id:S.id=S.id||Results.makeId(),date:new Date().toISOString(),mode:cfg.mode,fights:cfg.fights,players,winnerSide:o.w,winner:o.w<0?null:players[o.w].name,why:o.why,turns:S.ply+1,durationSec:Math.round(S.sec||0),version:VERSION}); S.saved=true; save(); return true;
 }
 function over(){
-  const o=S.over, fresh=record(), net=Install.place!=='preview'&&!!Results.settings().token;
+  const o=S.over, fresh=record(), net=online();
   if (fresh) o.w<0||!human(o.w)?snd.lose():snd.win();
-  sheet(`<h1>${o.w<0?U('draw'):U('victory',{side:side(o.w)})}</h1><p>${U('gameEnd',{why:t_('why.'+o.why),n:S.ply+1})}</p><p class="note" id="note" role="status">${net&&Results.waiting()?RS('uploading'):net?RS('uploaded'):RS('savedLocal')}</p><div class="row"><button class="main" data-do="new">${U('newGame')}</button><button data-do="board">${RS('title')}</button><button data-do="close">${U('viewBoard')}</button></div>`);
+  sheet(`<h1>${o.w<0?U('draw'):U('victory',{side:side(o.w)})}</h1><p>${U('gameEnd',{why:t_('why.'+o.why),n:S.ply+1})}</p><p class="note" id="note" role="status">${net&&Results.waiting()?RS('uploading'):net?RS('uploaded'):RS('savedLocal')}</p><div class="row"><button class="main" data-do="new">${U('newGame')}</button><button data-do="board">${RS('title')}</button><button data-do="close">${U('viewBoard')}</button></div>${net?`<div class="row">${pubB(S)}</div>`:''}`);
   back=over; if (net&&Results.waiting()) Results.flush().then(r=>{ const e=$('#note'); if (e) e.textContent=r.ok?RS('uploaded'):RS('queued',{why:RS('err.'+r.code)}); });
 }
 
@@ -352,35 +353,40 @@ function help(tab){
 }
 /* ---------- Bestenliste, Speichern, Installation ---------- */
 const backB=()=>`<div class="row stick-b">${B('back',screen_==='start'?'start':'back','main')}</div>`, lvl=l=>U(['easy','medium','hard'][l]||'medium'), pname=p=>esc(p.isBot?`${U('computer')} (${lvl(p.level)})`:p.name);
-function listHtml(list,empty){
+function listHtml(list,empty,own){
   if (!list.length) return `<p>${empty}</p>`; const pct=e=>Math.round(e.wins/e.games*100)+' %', day=d=>{ const x=new Date(d); return isNaN(x)?'':x.toLocaleDateString(Lang.cur,{day:'numeric',month:'short'}); };
-  return `<table><thead><tr><th>${RS('name')}</th><th>${RS('games')}</th><th>${RS('wins')}</th><th>${RS('rate')}</th></tr></thead><tbody>${Results.stats(list).slice(0,30).map(e=>`<tr><td>${pname(e)}</td><td>${e.games}</td><td>${e.wins}</td><td>${pct(e)}</td></tr>`).join('')}</tbody></table><h3>${RS('recent')}</h3>${[...list].filter(r=>Array.isArray(r.players)&&r.players.length===2).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12).map(r=>`<p class="game"><b>${RS('beat',{a:pname(r.players[0]),b:pname(r.players[1])})}</b><br>${r.winnerSide===-1?U('draw'):RS('won',{name:pname(r.players[r.winnerSide===1?1:0])})} · ${day(r.date)}</p>`).join('')}`;
+  return `<table><thead><tr><th>${RS('name')}</th><th>${RS('games')}</th><th>${RS('wins')}</th><th>${RS('rate')}</th></tr></thead><tbody>${Results.stats(list).slice(0,30).map(e=>`<tr><td>${pname(e)}</td><td>${e.games}</td><td>${e.wins}</td><td>${pct(e)}</td></tr>`).join('')}</tbody></table><h3>${RS('recent')}</h3>${[...list].filter(r=>Array.isArray(r.players)&&r.players.length===2).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12).map(r=>`<p class="game"><b>${RS('beat',{a:pname(r.players[0]),b:pname(r.players[1])})}</b><br>${r.winnerSide===-1?U('draw'):RS('won',{name:pname(r.players[r.winnerSide===1?1:0])})} · ${day(r.date)}${own?`<br>${pubB(r)}`:''}</p>`).join('')}`;
 }
-let boardN=0;
+let boardN=0, boardTab='local', ownList=[];
 function scores(tab){
-  tab=tab==='github'?tab:'local'; const n=++boardN, on=Results.settings().token, prev=Install.place==='preview';
-  const body=tab==='local'?listHtml(Results.local(),RS('emptyLocal')):prev?`<p>${RS('preview')}</p>`:on?`<p>${RS('loading')}</p>`:`<p>${RS('notSetUp')}</p>`;
-  sheet(`<h2>${RS('title')}</h2><div class="seg tabs">${[['local','device'],['github','github']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${RS(l)}</button>`).join('')}</div><div id="list" aria-live="polite">${body}</div><div class="row"><button data-do="account">${on?RS('settings'):RS('setup')}</button></div>${backB()}`,'help');
-  if (tab==='github'&&on&&!prev) Results.flush().then(()=>Results.remote()).then(l=>listHtml(l,RS('emptyRemote')),e=>`<p>${RS('err.'+(e.code||'other'))}</p>`).then(h=>{ if (n===boardN&&$('#list')) $('#list').innerHTML=h; });
+  const on=online(), tabs=[['local','device'],['shared','shared'],['public','everyone']].slice(0,Results.enabled()?3:1); tab=boardTab=tabs.some(t=>t[0]===tab)?tab:'local'; const n=++boardN, own=tab==='shared';
+  const body=tab==='local'?listHtml(Results.local(),RS('emptyLocal')):`<p>${RS(on?'loading':'preview')}</p>`;
+  sheet(`<h2>${RS('title')}</h2>${tabs.length>1?`<div class="seg tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${RS(l)}</button>`).join('')}</div>`:''}${tab==='local'?'':`<p class="hint">${RS(tab+'Help')}</p>`}<p class="note" id="note" role="status"></p><div id="list" aria-live="polite">${body}</div><div class="row"><button data-do="account">${RS('settings')}</button></div>${backB()}`,'help');
+  if (tab!=='local'&&on) Results.flush().then(()=>own?Results.shared():Results.everyone()).then(l=>{ if (n===boardN&&own) ownList=l; return listHtml(l,RS(own?'emptyShared':'emptyPublic'),own); },e=>`<p>${RS('err.'+(e.code||'other'))}</p>`).then(h=>{ if (n===boardN&&$('#list')) $('#list').innerHTML=h; });
+}
+// Knopf „Veröffentlichen“ / „Zurückziehen“, auf dem Siegbild und in der gemeinsamen Liste
+async function publish(b){
+  const id=b.dataset.pub, e=$('#note'), end=S&&S.id===id&&!$('#list'), r=end?Results.local().find(x=>x.id===id):ownList.find(x=>x.id===id), on=b.getAttribute('aria-pressed')!=='true'; if (!r) return; b.disabled=true;
+  try{ await Results.setPublished(r,on); r.pub=on; if (S&&S.id===id){ S.pub=on; save(); } b.setAttribute('aria-pressed',on); b.textContent=RS(on?'withdraw':'publish'); acNote(e,RS(on?'published':'withdrawn')); }catch(x){ acNote(e,RS('err.'+(x.code||'other'))); }
+  b.disabled=false;
 }
 function account(){
   const c=Results.settings(), f=(id,l,v,x='')=>`<label class="field"><span>${RS(l)}</span><input id="${id}" value="${esc(v)}" autocomplete="off" spellcheck="false" ${x}></label>`; boardN++;
-  sheet(`<h2>${RS('settings')}</h2>${f('aName','yourName',c.name,'maxlength="24"')}${f('aName2','secondName',c.name2,'maxlength="24"')}<p class="hint">${RS('secondHint')}</p>${Install.place==='preview'?`<p>${RS('preview')}</p>`:`${f('aToken','token',c.token,'type="password" placeholder="github_pat_…"')}<p class="hint">${RS('tokenHelp')} <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">${RS('tokenLink')}</a></p>${f('aRepo','repo',c.repo,'autocapitalize="off"')}`}<p class="note" id="note" role="status"></p><div class="row">${Install.place==='preview'?'':`<button data-do="acTest">${RS('test')}</button>`}<button class="main" data-do="acSave">${RS('save')}</button></div><div class="row"><button data-do="board">${U('back')}</button></div>`,'help');
+  sheet(`<h2>${RS('settings')}</h2>${f('aName','yourName',c.name,'maxlength="24"')}${f('aName2','secondName',c.name2,'maxlength="24"')}<p class="hint">${RS('secondHint')}</p>${online()?`${f('aCode','code',c.code,'autocapitalize="off" maxlength="48"')}<p class="hint">${RS('codeHelp')}</p><div class="row"><button data-do="acCopy">${RS('copy')}</button></div>`:Results.enabled()?`<p>${RS('preview')}</p>`:''}<p class="note" id="note" role="status"></p><div class="row"><button class="main" data-do="acSave">${RS('save')}</button></div><div class="row"><button data-do="scoresBack">${U('back')}</button></div>`,'help');
 }
-const acForm=()=>{ const v=i=>$(i)?$(i).value.trim():undefined, o={name:v('#aName'),name2:v('#aName2'),token:v('#aToken'),repo:v('#aRepo')}; for (const k in o) if (o[k]===undefined) delete o[k]; return o; }, acNote=(e,x)=>{ if (e&&e.isConnected) e.textContent=x; };
-async function acTest(){ const e=$('#note'); acNote(e,RS('testing')); const r=await Results.test(acForm()); acNote(e,r.ok?RS('ok',{repo:r.repo}):RS('err.'+r.code)); }
+const acNote=(e,x)=>{ if (e&&e.isConnected) e.textContent=x; };
+async function acCopy(){ const e=$('#note'), i=$('#aCode'); let ok=false; try{ await navigator.clipboard.writeText(i.value); ok=true; }catch(x){ i.focus(); i.select(); try{ ok=document.execCommand('copy'); }catch(y){} } acNote(e,RS(ok?'copied':'copyFailed')); }
 async function acSave(){
-  const e=$('#note'), old=Results.settings(), c=Results.saveSettings(acForm()); if (!c.token){ acNote(e,RS('saved')); return; }
-  acNote(e,RS('testing')); const r=await Results.test(); if (!r.ok){ acNote(e,RS('err.'+r.code)); return; }
-  if (c.token!==old.token||c.repo!==old.repo) Results.queueAll(); const q=await Results.flush(); acNote(e,!q.ok?RS('err.'+q.code):q.sent?RS('sent',{n:q.sent}):RS('ok',{repo:r.repo}));
+  const e=$('#note'), v=i=>$(i)?$(i).value:undefined; try{ const c=Results.saveSettings({name:v('#aName'),name2:v('#aName2'),code:v('#aCode')}); if ($('#aCode')) $('#aCode').value=c.code; }catch(x){ acNote(e,RS('err.'+(x.code||'other'))); return; }
+  acNote(e,RS('saved')); if (online()&&Results.waiting()){ const q=await Results.flush(); if (q.code) acNote(e,RS('queued',{why:RS('err.'+q.code)})); }
 }
 function install(){
   const I=k=>t_('inst.'+k), k=Install.now(), ol=a=>`<ol>${a.map(x=>`<li>${I(x)}</li>`).join('')}</ol>`, dir=Install.direct()?`<div class="row"><button class="main" data-do="instNow">${I('direct')}</button></div><p class="hint">${I('directHint')}</p>`:`<p>${I('menuHint')}</p>`;
   sheet(`<h2>${I('button')}</h2>${k==='ios'?ol(['ios1','ios2','ios3']):k==='android'?`<h3>${I('direct')}</h3>${dir}<h3>${I('apk')}</h3><p>${I('apkIntro')}</p>${ol(['apk1','apk2','apk3'])}<div class="row"><a class="btn" href="${Install.APK}" download="combat-chess-3d.apk">${I('apk')}</a></div><p class="hint">${I('apkNote')}</p>`:dir+`<h3>Android</h3><div class="row"><a class="btn" href="${Install.APK}" download="combat-chess-3d.apk">${I('apk')}</a></div>`}${backB()}`,'help');
 }
 Install.watch(()=>{ const b=$('#bInst'); if (b) b.hidden=!Install.show(); });
-if (Install.place!=='preview'&&Results.settings().token&&Results.waiting()) Results.flush();
-addEventListener('online',()=>{ if (Install.place!=='preview'&&Results.waiting()) Results.flush(); });
+Results.settings(); if (online()&&Results.waiting()) Results.flush();
+addEventListener('online',()=>{ if (online()&&Results.waiting()) Results.flush(); });
 
 const pics={}; let studioS=null;            // Figurenbilder: einmal mit dem Spiel-Renderer zeichnen und merken
 function portraits(){
@@ -395,10 +401,10 @@ function begin(n){ token++; tws.length=0; parts.length=0; clear(); if (n) S=R.cr
 $('#sheet').addEventListener('click',e=>{
   const b=e.target.closest('button'); if (!b) return; audio(); const D=b.dataset;
   if (D.set){ cfg[D.set]=D.set==='human'||D.set==='level'?+D.v:D.v; if (screen_==='start') start(); else { save(); menu(); } }
-  else if (D.help) help(D.help); else if (D.tab) scores(D.tab);
+  else if (D.help) help(D.help); else if (D.tab) scores(D.tab); else if (D.pub) publish(b);
   else if (D.spell){ closeSheet(); startSpell(D.spell); }
   else if (D.dead){ const id=+D.dead; $('#sheet').hidden=true; nextPick({id}); }
-  else ({close:closeSheet,back:()=>back?back():closeSheet(),start:()=>{ token++; tws.length=0; ar=null; arDone=null; board.visible=true; arena.visible=false; parts.length=0; busy=false; clear(); start(); sync(); },help,board:()=>scores(),account,acTest,acSave,install,instNow:async()=>{ const ok=await Install.prompt(); say(t_(ok?'inst.started':'inst.failed')); start(); },new:()=>{ begin(true); },new2:()=>begin(true),resume:()=>{ const d=load(); S=d.S; cfg={...cfg,...d.cfg}; begin(false); },sound:()=>{ cfg.sound=!cfg.sound; save(); menu(); },home:()=>{ homeView(); closeSheet(); }})[D.do]();
+  else ({close:closeSheet,back:()=>back?back():closeSheet(),start:()=>{ token++; tws.length=0; ar=null; arDone=null; board.visible=true; arena.visible=false; parts.length=0; busy=false; clear(); start(); sync(); },help,board:()=>scores(),scoresBack:()=>scores(boardTab),account,acCopy,acSave,install,instNow:async()=>{ const ok=await Install.prompt(); say(t_(ok?'inst.started':'inst.failed')); start(); },new:()=>{ begin(true); },new2:()=>begin(true),resume:()=>{ const d=load(); S=d.S; cfg={...cfg,...d.cfg}; begin(false); },sound:()=>{ cfg.sound=!cfg.sound; save(); menu(); },home:()=>{ homeView(); closeSheet(); }})[D.do]();
 });
 $('#sheet').addEventListener('change',e=>{ if (e.target.id!=='lang') return; Lang.set(e.target.value,true); hud(); screen_==='start'?start():menu(); });
 $('#bMenu').onclick=menu; $('#bPause').onclick=menu; $('#bSpell').onclick=spells; $('#bCancel').onclick=()=>{ clear(); info(null); hud(); }; $('#bL').onclick=()=>turnView(-1); $('#bR').onclick=()=>turnView(1);

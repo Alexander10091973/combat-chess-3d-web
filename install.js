@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 const APK='downloads/combat-chess-3d.apk'; let ev=null, changed=()=>{};
-// 'app' = Android-App, 'preview' = Vorschau in Claude (Downloads und GitHub gesperrt), 'web' = eigene Adresse
+// 'app' = Android-App, 'preview' = Vorschau in Claude (Downloads und Online-Listen gesperrt), 'web' = eigene Adresse
 function where(host,claude){ return host==='combatchess.local'?'app':claude||/(^|\.)(claude\.(ai|com)|claudeusercontent\.com|claudemcpcontent\.com)$/.test(host)?'preview':'web'; }
 function kind({ua='',touch=0,standalone=false,place='web'}){ if (place!=='web'||standalone) return null; if (/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&touch>1) return 'ios'; if (/Android/.test(ua)||/Linux/.test(ua)&&touch>0) return 'android'; return 'desktop'; }
 const api={APK,where,kind,place:'web',
