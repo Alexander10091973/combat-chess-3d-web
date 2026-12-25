@@ -19,7 +19,7 @@ const T = {
   shifter: {side:1, mv:'fly', r:5, hp:9.5, dmg:0, cd:1, sp:0, kind:'copy', val:10},
   basilisk:{side:1, mv:'walk', r:3, hp:12, dmg:5, cd:1.2, sp:.6, kind:'shot', val:8},
   troll:   {side:1, mv:'walk', r:3, hp:15.5, dmg:7, cd:1.85, sp:.5, kind:'shot', rock:1, run:.75, val:7},
-  banshee: {side:1, mv:'fly', r:3, hp:18, dmg:7, cd:.8, sp:0, kind:'area', run:1.15, rad:3.4, act:1.5, wind:.375, drag:.7, val:7},
+  banshee: {side:1, mv:'fly', r:3, hp:18, dmg:7, cd:.8, sp:0, kind:'area', run:1.15, rad:3.4, act:1.5, wind:.4, drag:.7, val:7},
   manticore:{side:1, mv:'walk', r:3, hp:11, dmg:5, cd:1.2, sp:.55, kind:'shot', val:3},
   goblin:  {side:1, mv:'walk', r:3, hp:8, dmg:2.5, cd:.67, sp:0, kind:'melee', run:1.2, val:2},
   earth:   {el:1, hp:16.5, dmg:7, cd:1.67, sp:.5, kind:'shot', rock:1, run:.75, val:0},
