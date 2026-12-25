@@ -256,7 +256,7 @@ function drawArena(dt){
   const t=ar.t;
   ar.f.forEach((f,i)=>{ const o=AF[i]; o.g.visible=f.hp>0; let lx=0; if (o.lunge>0){ o.lunge-=dt; lx=Math.sin(Math.max(0,o.lunge)/.18*Math.PI)*.5; }
     const mv=Math.hypot(f.vx,f.vz)>.1, a=Math.atan2(f.fx,f.fz); o.g.position.set(f.x+f.fx*lx,mv?Math.abs(Math.sin(t*11))*.14:0,f.z+f.fz*lx); o.b.rotation.y=o.h.rotation.y=a; o.b.rotation.x=0; o.b.material=f.hurt>0?matHurt:o.base;
-    o.bl.visible=f.act>0; if (f.act>0){ const T0=T[f.form], wind=T0.wind?Math.min(1,.25+.75*(T0.act-f.act)/T0.wind):1, r=T0.rad/1.6*wind, k=.86+.14*Math.sin(t*22); o.bl.scale.set(r*k,r*k*.6,r*k); o.bl.rotation.y=t*4; }
+    o.bl.visible=f.act>0; if (f.act>0){ const T0=T[f.form], wind=T0.wind?Math.min(1,.25+.75*(T0.act-f.act)/T0.wind):1, r=T0.rad/1.6*wind, _=T0.wind&&o.bl.material.color.set(wind<1?'#ffd84a':'#cfeee4'), k=.86+.14*Math.sin(t*22); o.bl.scale.set(r*k,r*k*.6,r*k); o.bl.rotation.y=t*4; }
     const e=$$('.life')[i]; e.querySelector('u').style.width=Math.max(0,f.hp/f.max*100)+'%'; e.children[2].textContent=U('life',{n:num(Math.max(0,f.hp))}); });
   ar.walls.forEach((w,i)=>{ const o=wallM[i], h=w.st===2?1.9:w.st===1?.9:.06; o.scale.y=lerp(o.scale.y,h,Math.min(1,dt*10)); o.position.y=o.scale.y/2; const k=Math.floor(w.lum); o.material.color.copy(STC[k]).lerp(STC[Math.min(5,k+1)],w.lum-k); o.material.opacity=w.st===2?1:w.st===1?.6:.3; o.castShadow=w.st>0; });
   const live=new Set(ar.shots); for (const [s,o] of shotM) if (!live.has(s)){ arena.remove(o); shotM.delete(s); }
